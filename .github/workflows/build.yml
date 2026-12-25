@@ -1,0 +1,43 @@
+name: Windows build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+      - name: Compile
+        run: cmake --build build --config Release --parallel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Waterphone-Windows-x64
+          if-no-files-found: error
+          path: |
+            build/Waterphone_artefacts/Release/VST3
+            build/Waterphone_artefacts/Release/Standalone
+      - name: Engine tests
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Load the VST3 in a test host
+        shell: bash
+        run: |
+          host=$(find build -name waterphone_host_test.exe | head -1)
+          "$host" "$(cygpath -w "$PWD/build/Waterphone_artefacts/Release/VST3/Waterphone.vst3")"
+      - name: Interface test
+        shell: bash
+        run: |
+          mkdir -p shots
+          ui=$(find build -name waterphone_ui_test.exe | head -1)
+          "$ui" "$(cygpath -w "$PWD/shots")"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Windows-screenshots
+          path: shots
+          if-no-files-found: ignore
