@@ -19,12 +19,14 @@ Verified means built and exercised by an automated test on Ubuntu 24.04 x86-64 (
 | 12 Effects | Verified | Each effect tested; freeze and infinite hold are steady |
 | 13 Presets | Verified | 200, correct category counts, all audible, level-matched, exact save/load |
 | 14 GUI | Verified on Linux | Every page opened and photographed; 50-150 % zoom |
-| 15 Cross-platform builds | **Linux only** | macOS and Windows go through CMake/CI but have not been compiled |
+| 15 Cross-platform builds | **Linux and Windows x64** | Windows: compiled with Visual Studio 2022 on GitHub Actions; engine, VST3 host and interface tests pass there. macOS has not been compiled |
 
 Also run: AddressSanitizer + UBSan (clean), a Clang 18 build of the core tests, no heap use in the audio callback.
 
 ## Not verified
-- **macOS, Windows, AU, Logic Pro.** Needs those systems. Session restore was tested in a VST3 host, not in Logic.
+- **macOS, AU, Logic Pro.** Needs a Mac.
+- **Windows in a real DAW**, and CPU use on Windows. Only the automated tests have run there.
+- **Session restore** was tested in a VST3 host, not in Logic.
 - **Listening.** Tuning and levels were set from measurements and spectra. Nobody has judged the presets by ear, or compared them with a real waterphone.
 - **Real MIDI and MPE controllers.** Tested with generated events.
 - **Standalone audio on Linux.** Built here without ALSA headers, so it has not played through a device.
